@@ -270,6 +270,20 @@ if (LLAMA_BUILD_MTMD AND NOT (LLAMA_BUILD_COMMON AND LLAMA_BUILD_TOOLS))
     add_subdirectory(tools/mtmd)
 endif()
 
+# Tool-Neuron engine (GGMLEngine, RAG, VLM glue). Lives outside the upstream
+# tree in engine/ and only consumes public llama/common/mtmd APIs.
+option(TN_BUILD_ENGINE "tool-neuron: build engine/" OFF)
+if (TN_BUILD_ENGINE)
+    if (NOT LLAMA_BUILD_COMMON)
+        message(FATAL_ERROR "TN_BUILD_ENGINE requires LLAMA_BUILD_COMMON=ON")
+    endif()
+    if (NOT TARGET mtmd)
+        add_subdirectory(tools/mtmd)
+    endif()
+    enable_testing()
+    add_subdirectory(engine)
+endif()
+
 llama_apply_app_manifests()
 
 #
